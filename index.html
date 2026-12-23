@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Resume Builder & ATS Analyzer</title>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --ink: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 20px; }
+    .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: var(--card); border: 1px solid #1e293b; border-radius: 14px; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 20px; color: var(--accent); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 9px 11px; font-size: 14px; }
+    textarea { min-height: 76px; resize: vertical; }
+    button { margin-top: 12px; background: var(--accent); color: #082f49; border: 0; font-weight: 700; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .ats-box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #0f172a; border: 1px solid #1e293b; }
+    .sheet { background: #ffffff; color: #0f172a; border-radius: 10px; padding: 32px; min-height: 780px; }
+    .sheet h2 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .sheet .meta { color: #475569; font-size: 13px; margin: 4px 0 14px; }
+    .sheet h3 { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #0369a1; }
+    .sheet p, .sheet li { font-size: 13.5px; line-height: 1.55; margin: 4px 0; white-space: pre-wrap; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } .grid { display: block; } .sheet { padding: 0; border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="panel no-print">
+      <h1>AI Resume & Live ATS Analyzer</h1>
+      <p style="font-size:13px;color:#94a3b8;margin-top:0">100% browser-based, zero login, privacy-first PDF export.</p>
+      <label>Full Name</label><input id="name" value="Shanu Kumar" />
+      <label>Target Role</label><input id="role" value="AI Agent & Full-Stack Engineer" />
+      <label>Contact (Email | GitHub | Location)</label><input id="contact" value="hello@darkshanu.dev | github.com/Darkshanu | India" />
+      <label>Professional Summary</label><textarea id="summary">Builder of autonomous AI agents, MCP tools, RAG pipelines, and Next.js browser studios with zero-login privacy-first architecture.</textarea>
+      <label>Experience & Projects</label><textarea id="exp">• Built Darkshanu AI Studio serving 30+ client-side developer, AI video, and DeepSeek reasoning tools.
+• Engineered Python MCP research servers, RAG vector retrieval assistants, and GitHub Actions automation.</textarea>
+      <label>Skills (comma separated)</label><input id="skills" value="Python, TypeScript, Next.js, MCP, RAG, DeepSeek, Docker, REST APIs, Git" />
+      <label>Education</label><input id="edu" value="B.Tech in Computer Science & Engineering" />
+      <label>Paste Target Job Description (ATS Keyword Scanner)</label>
+      <textarea id="jd" placeholder="Paste job description here to see live ATS match score and missing keywords...">Looking for an AI Engineer experienced in Python, TypeScript, RAG, MCP, REST APIs, Next.js, and Docker.</textarea>
+      <div class="ats-box" id="ats"></div>
+      <button onclick="window.print()">Download / Print ATS PDF</button>
+    </div>
+    <div class="sheet" id="preview"></div>
+  </div>
+  <script>
+    const ids = ["name","role","contact","summary","exp","skills","edu","jd"];
+    const STOP = new Set(["and","the","for","with","you","are","looking","experience","experienced","in","of","to","a","an","on"]);
+    function render() {
+      const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value]));
+      document.getElementById("preview").innerHTML = `
+        <h2>${v.name}</h2>
+        <div class="meta"><strong>${v.role}</strong> · ${v.contact}</div>
+        <h3>Summary</h3><p>${v.summary}</p>
+        <h3>Experience & Projects</h3><p>${v.exp}</p>
+        <h3>Technical Skills</h3><p>${v.skills}</p>
+        <h3>Education</h3><p>${v.edu}</p>`;
+      const resumeText = `${v.role} ${v.summary} ${v.exp} ${v.skills}`.toLowerCase();
+      const words = [...new Set((v.jd.toLowerCase().match(/[a-z0-9.+#-]{3,}/g) || []).filter(w => !STOP.has(w)))];
+      const matched = words.filter(w => resumeText.includes(w));
+      const missing = words.filter(w => !resumeText.includes(w)).slice(0, 10);
+      const score = words.length ? Math.round((matched.length / words.length) * 100) : 0;
+      document.getElementById("ats").innerHTML = `<strong>Live ATS Match: ${score}%</strong> (${matched.length}/${words.length} keywords)<br><span style="color:#94a3b8;font-size:12px">Missing: ${missing.length ? missing.join(", ") : "None! Great match."}</span>`;
+    }
+    ids.forEach(id => document.getElementById(id).addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
